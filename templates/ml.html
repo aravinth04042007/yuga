@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Detection | YUGA</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<header class="mini-header">
+    <h1>YUGA Detection Lab</h1>
+    <p>Upload test data to analyze tablet purity using Machine Learning</p>
+</header>
+
+<div class="detect-container">
+
+    <div class="card">
+
+        <h2>Tablet Purity Detection</h2>
+
+        <label>Select Tablet Type</label>
+        <select id="tablet">
+            {% for t in tablets %}
+            <option value="{{t}}">{{t}}</option>
+            {% endfor %}
+        </select>
+
+        <label>Upload CSV/Test File</label>
+        <input type="file" id="fileInput">
+
+        <button onclick="runModel()">Analyze Sample</button>
+
+        <div class="result-box">
+            <h3 id="output">Waiting for analysis...</h3>
+        </div>
+
+    </div>
+
+    <div class="graph-card">
+        <img id="graph">
+    </div>
+
+</div>
+
+
+<script>
+async function runModel(){
+
+    const file = document.getElementById("fileInput").files[0];
+    const tablet = document.getElementById("tablet").value;
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("tablet", tablet);
+
+    const res = await fetch("/predict", {
+        method: "POST",
+        body: formData
+    });
+
+    const data = await res.json();
+
+    document.getElementById("output").innerText =
+        `Purity: ${data.purity}% → ${data.result}`;
+
+    document.getElementById("graph").src = "/" + data.plot;
+}
+</script>
+
+</body>
+</html>
